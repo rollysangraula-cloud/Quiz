@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Result</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="quiz-container">
+  <h2>Quiz Finished 🎉</h2>
+  <p id="finalScore"></p>
+
+  <button class="btn" onclick="location.href='index.html'">
+    Play Again
+  </button>
+</div>
+
+<script>
+const score = localStorage.getItem("score");
+const total = localStorage.getItem("total");
+
+document.getElementById("finalScore").textContent =
+  "Your Score: " + score + " / " + total;
+</script>
+
+</body>
+</html>

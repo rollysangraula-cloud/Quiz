@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="quiz-container">
+
+  <div class="top-bar">
+    <span id="progress"></span>
+    <span id="timer">⏱ 10</span>
+  </div>
+
+  <div class="progress-bar">
+    <div id="progressFill"></div>
+  </div>
+
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+
+  <button id="nextBtn" class="btn" disabled>Next</button>
+</div>
+
+<script>
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let timer;
+let timeLeft = 10;
+let answered = false;
+
+function decodeHTML(html) {
+  const txt = document.createElement("textarea");
+  txt.innerHTML = html;
+  return txt.value;
+}
+
+async function loadQuiz() {
+  const category = localStorage.getItem("category");
+  const difficulty = localStorage.getItem("difficulty");
+
+  const res = await fetch(
+    `https://opentdb.com/api.php?amount=5&category=${category}&difficulty=${difficulty}&type=multiple`
+  );
+
+  const data = await res.json();
+
+  questions = data.results.map(q => {
+    let answers = [...q.incorrect_answers];
+    let correctIndex = Math.floor(Math.random() * 4);
+    answers.splice(correctIndex, 0, q.correct_answer);
+
+    return {
+      question: decodeHTML(q.question),
+      answers: answers.map(a => decodeHTML(a)),
+      correct: correctIndex
+    };
+  });
+
+  loadQuestion();
+}
+
+function startTimer() {
+  timeLeft = 10;
+  document.getElementById("timer").textContent = "⏱ " + timeLeft;
+
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("timer").textContent = "⏱ " + timeLeft;
+
+    if (timeLeft === 0 && !answered) {
+      answered = true;
+      clearInterval(timer);
+      setTimeout(nextQuestion, 800);
+    }
+  }, 1000);
+}
+
+function loadQuestion() {
+  answered = false;
+  clearInterval(timer);
+  startTimer();
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("question").textContent = q.question;
+  document.getElementById("answers").innerHTML = "";
+  document.getElementById("progress").textContent =
+    `${currentQuestion + 1}/${questions.length}`;
+
+  document.getElementById("progressFill").style.width =
+    ((currentQuestion + 1) / questions.length) * 100 + "%";
+
+  q.answers.forEach((ans, i) => {
+    let btn = document.createElement("button");
+    btn.textContent = ans;
+    btn.onclick = () => selectAnswer(i, btn);
+    document.getElementById("answers").appendChild(btn);
+  });
+
+  document.getElementById("nextBtn").disabled = true;
+}
+
+function selectAnswer(i, btn) {
+  if (answered) return;
+  answered = true;
+
+  clearInterval(timer);
+
+  const correctIndex = questions[currentQuestion].correct;
+
+  if (i === correctIndex) {
+    btn.classList.add("correct");
+    score++;
+  } else {
+    btn.classList.add("wrong");
+  }
+
+  Array.from(document.getElementById("answers").children).forEach((b, index) => {
+    if (index === correctIndex) b.classList.add("correct");
+    b.disabled = true;
+  });
+
+  document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    localStorage.setItem("score", score);
+    localStorage.setItem("total", questions.length);
+    window.location.href = "result.html";
+  }
+}
+
+document.getElementById("nextBtn").onclick = nextQuestion;
+
+loadQuiz();
+</script>
+
+</body>
+</html>

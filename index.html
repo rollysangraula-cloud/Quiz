@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lachu Quiz Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>🚀 Lachu Quiz Pro</h1>
+  <p class="author">By Lachu Man Sangraula</p>
+
+  <label>Category</label>
+  <select id="category">
+    <option value="9">General Knowledge</option>
+    <option value="18">Computer Science</option>
+    <option value="21">Sports</option>
+  </select>
+
+  <label>Difficulty</label>
+  <select id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+  </select>
+
+  <button class="btn" onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<script>
+function startQuiz() {
+  const category = document.getElementById("category").value;
+  const difficulty = document.getElementById("difficulty").value;
+
+  localStorage.setItem("category", category);
+  localStorage.setItem("difficulty", difficulty);
+
+  window.location.href = "quiz.html";
+}
+</script>
+
+</body>
+</html>
